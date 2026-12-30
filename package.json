@@ -1,0 +1,15 @@
+{
+  "name": "slicebox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-only CT and MR viewer with 3D reconstruction. A learning project, not a medical device.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node --test tests/unit/*.test.js",
+    "test:browser": "node tests/browser/run.js"
+  },
+  "devDependencies": { "playwright-core": "1.66.1" }
+}

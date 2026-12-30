@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A CT and MR viewer with 3D reconstruction that runs entirely in your browser. A learning project, not a medical device.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Slicebox: CT and MR viewer</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-focus="axial">
+
+<header class="bar">
+  <h1>Slicebox</h1>
+  <div class="series" id="series" hidden>
+    <label class="sr" for="series-select">Series</label>
+    <select id="series-select"></select>
+    <p id="series-info"></p>
+  </div>
+  <div class="bar-actions">
+    <button type="button" id="open-again" hidden>Open another</button>
+    <button type="button" id="about-open">About and file support</button>
+  </div>
+</header>
+
+<main>
+  <section class="start" id="start" aria-labelledby="start-title">
+    <div class="start-text">
+      <h2 id="start-title">Look inside a CT or MR scan, in 2D and 3D</h2>
+      <p>Open a DICOM series from your device, or try one of the scans below. Files are read by this page and are never uploaded.</p>
+      <div class="open-buttons">
+        <button type="button" class="primary" id="open-folder">Open a folder</button>
+        <button type="button" class="primary" id="open-files">Open files or a ZIP</button>
+      </div>
+      <p class="hint" id="drop-hint">You can also drop a folder, files or a ZIP anywhere on this page.</p>
+    </div>
+    <ul class="samples" aria-label="Bundled scans">
+      <li><button type="button" data-sample="ct">
+        <img src="assets/thumb-ct.jpg" alt="" width="320" height="240">
+        <strong>Plastic skull, real CT</strong>
+        <span>A teaching skull scanned on a hospital CT scanner. No patient. 32 MB</span>
+      </button></li>
+      <li><button type="button" data-sample="mr">
+        <img src="assets/thumb-mr.jpg" alt="" width="320" height="240">
+        <strong>Human head, real MRI</strong>
+        <span>A de-identified research volunteer. The face was removed before release. 16 MB</span>
+      </button></li>
+      <li><button type="button" data-sample="phantom">
+        <img src="assets/thumb-phantom.jpg" alt="" width="320" height="240">
+        <strong>Synthetic test object</strong>
+        <span>Made by computer, not a scan. Its true dimensions are known, so you can check the ruler.</span>
+      </button></li>
+    </ul>
+  </section>
+
+  <section class="viewer" id="viewer" aria-label="Viewer" hidden>
+    <div class="tabs" role="group" aria-label="View">
+      <button type="button" data-focus-view="axial">Axial</button>
+      <button type="button" data-focus-view="coronal">Coronal</button>
+      <button type="button" data-focus-view="sagittal">Sagittal</button>
+      <button type="button" data-focus-view="three">3D</button>
+    </div>
+
+    <div class="films" id="films">
+      <figure class="film" data-view="axial">
+        <figcaption><span>Axial</span><output id="axial-number"></output><button type="button" class="enlarge" data-enlarge="axial">Enlarge</button></figcaption>
+        <canvas id="axial" tabindex="0" role="img" aria-label="Axial slice. Arrow keys change slice, plus and minus zoom."></canvas>
+        <input type="range" id="axial-slider" min="0" value="0" aria-label="Axial slice">
+      </figure>
+      <figure class="film" data-view="sagittal">
+        <figcaption><span>Sagittal</span><output id="sagittal-number"></output><button type="button" class="enlarge" data-enlarge="sagittal">Enlarge</button></figcaption>
+        <canvas id="sagittal" tabindex="0" role="img" aria-label="Sagittal slice. Arrow keys change slice, plus and minus zoom."></canvas>
+        <input type="range" id="sagittal-slider" min="0" value="0" aria-label="Sagittal slice">
+      </figure>
+      <figure class="film" data-view="coronal">
+        <figcaption><span>Coronal</span><output id="coronal-number"></output><button type="button" class="enlarge" data-enlarge="coronal">Enlarge</button></figcaption>
+        <canvas id="coronal" tabindex="0" role="img" aria-label="Coronal slice. Arrow keys change slice, plus and minus zoom."></canvas>
+        <input type="range" id="coronal-slider" min="0" value="0" aria-label="Coronal slice">
+      </figure>
+      <figure class="film" data-view="three">
+        <figcaption><span id="three-title">3D surface</span><output id="three-status" aria-live="polite"></output><button type="button" class="enlarge" data-enlarge="three">Enlarge</button></figcaption>
+        <div class="three-box">
+          <canvas id="three" tabindex="0" role="img" aria-label="3D view. Drag or use arrow keys to turn, plus and minus zoom."></canvas>
+          <div id="three-labels" aria-hidden="true"></div>
+          <p id="three-error" role="alert" hidden></p>
+        </div>
+        <div class="faces" role="group" aria-label="3D viewpoint">
+          <button type="button" data-face="front">Front</button>
+          <button type="button" data-face="back">Back</button>
+          <button type="button" data-face="left">Left</button>
+          <button type="button" data-face="right">Right</button>
+          <button type="button" data-face="top">Top</button>
+        </div>
+      </figure>
+    </div>
+
+    <aside class="panel" aria-label="Controls">
+      <section class="for-2d">
+        <div class="tools" role="group" aria-label="What dragging on a slice does">
+          <button type="button" data-tool="cross" aria-pressed="true">Crosshair</button>
+          <button type="button" data-tool="measure" aria-pressed="false">Measure</button>
+          <button type="button" data-tool="window" aria-pressed="false">Contrast</button>
+          <button type="button" data-tool="pan" aria-pressed="false">Pan</button>
+        </div>
+        <p class="hint" id="tool-hint"></p>
+        <dl class="readout" id="readout">
+          <div><dt id="readout-label">At crosshair</dt><dd id="readout-value"></dd></div>
+          <div><dt>Patient position</dt><dd id="readout-position"></dd></div>
+          <div><dt>Voxel</dt><dd id="readout-voxel"></dd></div>
+        </dl>
+      </section>
+
+      <section class="for-2d">
+        <h2>Window and level</h2>
+        <div class="presets" id="window-presets"></div>
+        <div class="pair">
+          <label>Level <input type="number" id="level" step="1"></label>
+          <label>Width <input type="number" id="width" step="1" min="1"></label>
+        </div>
+      </section>
+
+      <section class="for-2d">
+        <h2>Measurements</h2>
+        <p class="hint" id="no-measurements">None yet. Choose Measure, then drag between two points on a slice.</p>
+        <ul class="measurements" id="measurements"></ul>
+      </section>
+
+      <section id="phantom-panel" hidden>
+        <h2>Known dimensions</h2>
+        <p class="hint">Measure these yourself, or let the app locate the parts from the voxels and measure them.</p>
+        <table>
+          <thead><tr><th>Part</th><th>True</th><th>Measured</th></tr></thead>
+          <tbody id="phantom-rows"></tbody>
+        </table>
+        <button type="button" id="phantom-run">Measure the phantom</button>
+      </section>
+
+      <section class="for-3d">
+        <h2>3D view</h2>
+        <div class="modes" role="group" aria-label="3D method">
+          <button type="button" data-mode="surface" aria-pressed="true">Surface</button>
+          <button type="button" data-mode="volume" aria-pressed="false">Volume</button>
+        </div>
+
+        <div id="surface-controls">
+          <label for="threshold">Surface threshold <span id="threshold-unit"></span></label>
+          <div class="slider-row">
+            <input type="range" id="threshold" step="1">
+            <input type="number" id="threshold-number" step="1" aria-label="Surface threshold value">
+          </div>
+          <label class="check"><input type="checkbox" id="largest"> Keep only the largest connected piece</label>
+          <label for="detail">Detail</label>
+          <select id="detail"><option value="half">Half (faster)</option><option value="full">Full resolution</option></select>
+          <dl class="readout" id="surface-info" hidden>
+            <div><dt>Triangles</dt><dd id="info-triangles"></dd></div>
+            <div><dt>Enclosed volume</dt><dd id="info-volume"></dd></div>
+            <div><dt>Surface area</dt><dd id="info-area"></dd></div>
+          </dl>
+          <button type="button" id="export-stl" disabled>Export STL</button>
+        </div>
+
+        <div id="volume-controls" hidden>
+          <label for="volume-style">Style</label>
+          <select id="volume-style"></select>
+          <div id="volume-ramp">
+            <label for="volume-shift">Hide values below <span id="volume-shift-value"></span></label>
+            <input type="range" id="volume-shift" step="1">
+            <label for="volume-opacity">Opacity</label>
+            <input type="range" id="volume-opacity" min="0.05" max="1" step="0.01" value="0.5">
+          </div>
+          <p class="hint" id="mip-hint" hidden>Shows the brightest value along each line of sight, using the window and level above.</p>
+        </div>
+
+        <label for="cut">Cut away</label>
+        <select id="cut">
+          <option value="none">Nothing</option>
+          <option value="top">Above the axial slice</option>
+          <option value="front">In front of the coronal slice</option>
+          <option value="left">Left of the sagittal slice</option>
+        </select>
+      </section>
+
+      <section>
+        <h2>This scan</h2>
+        <dl class="readout" id="scan-info"></dl>
+        <ul class="notes" id="scan-notes"></ul>
+        <p class="source" id="scan-source"></p>
+      </section>
+    </aside>
+  </section>
+</main>
+
+<footer>Student portfolio and learning project. Not a medical device. Do not use it for diagnosis.</footer>
+
+<div class="busy" id="busy" role="status" hidden><p id="busy-text"></p><progress id="busy-bar"></progress></div>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="problems" aria-labelledby="problems-title">
+  <h2 id="problems-title"></h2>
+  <p id="problems-lead"></p>
+  <ul id="problems-list"></ul>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title">About and file support</h2>
+  <p>Slicebox reads CT and MR DICOM files, rebuilds the 3D volume with correct proportions and shows it as slices, a surface or a volume rendering. It is a student portfolio and learning project. It is not a medical device, has not been reviewed by any regulator, and must not be used for diagnosis or treatment.</p>
+  <p>Your files stay in this browser tab. The page has no upload code, and its security policy blocks connections to any other website.</p>
+
+  <h3>DICOM transfer syntaxes</h3>
+  <div class="columns">
+    <div><h4>Can open</h4><ul id="supported"></ul></div>
+    <div><h4>Cannot open</h4><ul id="unsupported"></ul></div>
+  </div>
+  <p>Images must be 8 or 16-bit grayscale with position, orientation and pixel spacing in the header. A series needs at least two slices. Color images, plain X-rays and ultrasound are refused.</p>
+
+  <h3>Bundled scans</h3>
+  <dl class="credits">
+    <dt>Plastic skull, real CT</dt>
+    <dd>Philips Ingenuity CT, series “STD BRAIN 1MM, iDose”. From <a href="https://github.com/neurolabusc/dcm_qa_ct" rel="noreferrer">dcm_qa_ct</a>, © 2019 Chris Rorden, scan courtesy of Paul Morgan (Nottingham). License: <a href="licenses/dcm_qa_ct-BSD-2-Clause.txt">BSD 2-Clause</a>. The object is plastic, so its HU values are not those of real bone.</dd>
+    <dt>Human head, real MRI</dt>
+    <dd>T1-weighted scan from the studyforrest project, <a href="https://github.com/datalad/example-dicom-structural" rel="noreferrer">example-dicom-structural</a>. Hanke et al., Scientific Data 1:140003 (2014). License: <a href="licenses/example-dicom-structural-PDDL.txt">Public Domain Dedication (PDDL)</a>. De-faced and de-identified by its publishers.</dd>
+    <dt>Synthetic test object</dt>
+    <dd>Generated in your browser by this project. It is not a scan of anything.</dd>
+  </dl>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+
+<input type="file" id="folder-input" webkitdirectory multiple hidden>
+<input type="file" id="files-input" multiple hidden>
+<noscript><p class="noscript">Slicebox needs JavaScript to read and draw scans.</p></noscript>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
