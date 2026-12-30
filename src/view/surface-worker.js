@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // Extracts surfaces off the main thread so the page stays responsive.
 import { largestPiece, marchingCubes, meshArea, meshVolume } from '../mesh.js';
 

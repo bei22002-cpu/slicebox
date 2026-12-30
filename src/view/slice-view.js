@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // One 2D plane: draws a slice, crosshair, measurements, scale bar and orientation letters.
 import { distanceMm, voxelIndex } from '../volume.js';
 import { windowGrey } from '../window.js';

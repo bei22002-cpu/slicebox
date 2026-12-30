@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // WebGL2 scene: shaded surface mesh or ray-marched volume, with an orbiting camera.
 // World space is patient millimetres (LPS) relative to the centre of the volume.
 import { cross, dot, halve, voxelToPatient } from '../volume.js';
