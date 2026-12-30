@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // Builds a 3D volume from image frames.
 //
 // Patient coordinates are DICOM LPS millimetres: +x = patient left, +y = posterior, +z = superior.

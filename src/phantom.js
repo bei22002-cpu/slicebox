@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // A computer-generated test object with exactly known dimensions. Not a scan of anything.
 // It is written out as DICOM files and read back by the normal loader.
 import { writeDicom } from './dicom/writer.js';

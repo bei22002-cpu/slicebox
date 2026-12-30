@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // Marching cubes surface extraction, mesh measurements and STL export.
 //
 // The case table is generated rather than copied. For each of the 256 corner patterns we draw

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 import { TRANSFER_SYNTAXES } from './dicom/parser.js';
 import { buildVolume, distanceMm, halve, scanSources, stackLabel, voxelIndex, voxelToPatient } from './volume.js';
 import { toStl } from './mesh.js';

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // Window/level: maps values to grey, using the LINEAR function from DICOM PS3.3 C.11.2.1.2.1.
 
 export function windowGrey(value, center, width) {
