@@ -97,3 +97,9 @@ Results from the last run on 29 December 2026, in headless Chromium with softwar
 - Everything is held in memory. A series needing more than 1.2 GB is refused, and phones may stop earlier.
 - Large scans are shown at reduced resolution in volume mode, and the app says when.
 - Not tested in Firefox or Safari, on a physical phone, or on JPEG Lossless files with restart markers.
+
+## Copyright
+
+Copyright (c) 2026 John Beimfohr. All rights reserved.
+
+The code may not be copied, modified or reused without written permission. The bundled scans and the font are third-party material and keep their own licenses (see [THIRD_PARTY.md](THIRD_PARTY.md)).

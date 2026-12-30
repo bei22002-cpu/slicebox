@@ -1,6 +1,6 @@
 # Third-party material
 
-The code is MIT licensed (see `LICENSE`). These parts have their own terms.
+The code is copyright 2026 John Beimfohr, all rights reserved (see the README). These parts have their own terms.
 
 | Part | Source | License | Changes |
 | --- | --- | --- | --- |

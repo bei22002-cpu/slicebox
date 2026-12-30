@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Browser-only CT and MR viewer with 3D reconstruction. A learning project, not a medical device.",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "type": "module",
   "engines": { "node": ">=20" },
   "scripts": {
