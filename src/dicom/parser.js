@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // DICOM Part 10 parser: file meta, data elements, sequences.
 // It only reads structure. Pixel decoding lives in pixels.js.
 

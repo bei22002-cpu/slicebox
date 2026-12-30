@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // Minimal Explicit VR Little Endian writer, used only for the synthetic phantom,
 // so the phantom goes through the same parser as real scans.
 

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // Reads the image description (size, position, scaling) for each frame of a parsed file.
 import { DicomError } from './parser.js';
 

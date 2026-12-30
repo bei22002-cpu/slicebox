@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // Turns PixelData into stored values: native, RLE Lossless and JPEG Lossless.
 import { DicomError } from './parser.js';
 

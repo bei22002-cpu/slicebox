@@ -1,3 +1,4 @@
+// Copyright (c) 2026 John Beimfohr. All rights reserved.
 // Small ZIP reader (stored and deflate entries). Entries are decompressed on demand.
 import { DicomError } from './parser.js';
 
